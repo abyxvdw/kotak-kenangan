@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Memory Lane</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Google -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #0f172a; }
+        .serif-font { font-family: 'Playfair Display', serif; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+    </style>
+</head>
+<body class="text-slate-200 min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+    <!-- ================= HALAMAN LOGIN ================= -->
+    <div id="login-page" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950 px-4 transition-all duration-500">
+        <div class="absolute w-96 h-96 bg-rose-500/10 rounded-full blur-3xl top-10 left-10 animate-pulse"></div>
+        <div class="absolute w-96 h-96 bg-amber-500/10 rounded-full blur-3xl bottom-10 right-10 animate-pulse" style="animation-delay: 2s;"></div>
+
+        <div class="glass-card p-8 rounded-3xl w-full max-w-md shadow-2xl relative z-10 text-center border border-rose-500/20">
+            <h1 class="serif-font text-4xl text-rose-400 mb-2 italic">Hello, You.</h1>
+            <p class="text-sm text-slate-400 mb-8">Masukkan password untuk membuka kotak kenangan kita.</p>
+            <form onsubmit="handleLogin(event)">
+                <div class="mb-6 text-left">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Password</label>
+                    <input type="password" id="password-input" required class="w-full bg-slate-900/50 border border-slate-700 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:border-rose-500 transition-all text-center tracking-widest" placeholder="••••••••">
+                    <p id="error-msg" class="text-rose-400 text-xs mt-2.5 hidden text-center">❌ Password salah, coba lagi bro.</p>
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-rose-500 to-amber-500 text-white font-semibold py-3 rounded-xl hover:opacity-90 transition-all shadow-lg">Buka Kenangan</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= HALAMAN UTAMA ================= -->
+    <div id="main-content" class="hidden opacity-0 transition-all duration-700">
+        <div class="max-w-7xl mx-auto w-full px-4 md:px-8 pt-6 flex justify-end">
+            <button onclick="toggleUploadModal()" class="bg-gradient-to-r from-rose-500 to-amber-500 text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 shadow-md hover:opacity-90 transition-all">
+                <i class="fa-solid fa-plus"></i> Tambah Foto / Video
+            </button>
+        </div>
+
+        <header class="py-12 text-center max-w-2xl mx-auto px-4">
+            <h1 class="serif-font text-5xl md:text-6xl text-transparent bg-clip-text bg-gradient-to-r from-rose-400 to-amber-300 font-bold mb-4">Our Memory Lane</h1>
+            <p class="text-slate-400 text-sm md:text-base leading-relaxed">Kotak kenangan bersama yang tersinkronisasi otomatis secara online.</p>
+            <div class="w-24 h-[1px] bg-gradient-to-r from-rose-500 to-amber-500 mx-auto mt-6"></div>
+        </header>
+
+        <main class="max-w-7xl mx-auto px-4 md:px-8 mb-16">
+            <div id="empty-state" class="text-center py-16 hidden">
+                <i class="fa-regular fa-images text-5xl text-slate-600 mb-3 block"></i>
+                <p class="text-slate-400 text-sm">Belum ada kenangan. Yuk upload foto pertama kalian!</p>
+            </div>
+            <div id="gallery-grid" class="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4"></div>
+        </main>
+
+        <footer class="py-8 border-t border-slate-800/60 text-center text-xs text-slate-500"><p>Dibuat dengan ❤️ untuk kita berdua.</p></footer>
+    </div>
+
+    <!-- ================= MODAL UPLOAD ================= -->
+    <div id="upload-modal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="glass-card p-6 rounded-2xl w-full max-w-md border border-slate-700 shadow-xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-lg text-white">Masukkan Momen Baru</h3>
+                <button onclick="toggleUploadModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="upload-form" onsubmit="saveMemory(event)">
+                <div class="space-y-4 text-xs">
+                    <div>
+                        <label class="block text-slate-400 mb-1 font-medium">Jenis File</label>
+                        <select id="item-type" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white outline-none">
+                            <option value="image">Foto (Gambar)</option>
+                            <option value="video">Video</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1 font-medium">Pilih File</label>
+                        <input type="file" id="item-file" accept="image/*,video/*" required class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-300 file:mr-4 file:bg-rose-500/20 file:text-rose-300 file:border-0 file:px-3 file:py-1 file:rounded-full">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-slate-400 mb-1 font-medium">Lokasi</label>
+                            <input type="text" id="item-location" required class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 mb-1 font-medium">Tanggal</label>
+                            <input type="date" id="item-date" required class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1 font-medium">Judul Kenangan</label>
+                        <input type="text" id="item-title" required class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1 font-medium">Cerita Singkat</label>
+                        <textarea id="item-desc" rows="2" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white outline-none resize-none"></textarea>
+                    </div>
+                </div>
+                <button type="submit" id="submit-btn" class="w-full mt-5 bg-gradient-to-r from-rose-500 to-amber-500 py-3 rounded-xl font-semibold text-sm text-white">Simpan Kenangan</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= SYSTEM SCRIPT (FIREBASE INTEGRATION) ================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        // ⚠️ MASUKKAN CONFIG DATABASE KAMU DI SINI ⚠️
+        const firebaseConfig = {
+            databaseURL: "https://kenangan-24410-default-rtdb.asia-southeast1.firebasedatabase.app/"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const memoriesRef = ref(db, "memories");
+
+        const CONFIG_PASSWORD = "kita"; 
+
+        window.handleLogin = function(event) {
+            event.preventDefault();
+            const inputPass = document.getElementById('password-input').value;
+            if (inputPass === CONFIG_PASSWORD) {
+                document.getElementById('login-page').classList.add('opacity-0', 'pointer-events-none');
+                document.getElementById('main-content').classList.remove('hidden');
+                setTimeout(() => { document.getElementById('main-content').classList.add('opacity-100'); }, 100);
+            } else {
+                document.getElementById('error-msg').classList.remove('hidden');
+                document.getElementById('password-input').value = "";
+            }
+        }
+
+        window.toggleUploadModal = function() {
+            document.getElementById('upload-modal').classList.toggle('hidden');
+        }
+
+        window.saveMemory = function(event) {
+            event.preventDefault();
+            const btn = document.getElementById('submit-btn');
+            btn.innerText = "Mengupload...";
+            btn.disabled = true;
+
+            const type = document.getElementById('item-type').value;
+            const fileInput = document.getElementById('item-file');
+            const file = fileInput.files[0];
+            
+            const reader = new FileReader();
+            reader.onloadend = function () {
+                const formattedDate = new Date(document.getElementById('item-date').value).toLocaleDateString('id-ID', { year: 'numeric', month: 'short', day: 'numeric' });
+                
+                const memoryData = {
+                    type: type,
+                    src: reader.result,
+                    location: document.getElementById('item-location').value,
+                    date: formattedDate,
+                    title: document.getElementById('item-title').value,
+                    desc: document.getElementById('item-desc').value
+                };
+
+                push(memoriesRef, memoryData).then(() => {
+                    document.getElementById('upload-form').reset();
+                    btn.innerText = "Simpan Kenangan";
+                    btn.disabled = false;
+                    toggleUploadModal();
+                });
+            };
+            if (file) reader.readAsDataURL(file);
+        }
+
+        window.deleteMemory = function(key) {
+            if(confirm("Hapus foto/video ini dari database bersama?")) {
+                remove(ref(db, `memories/${key}`));
+            }
+        }
+
+        // Ambil Data Secara Real-Time Otomatis Untuk Kedua HP
+        onValue(memoriesRef, (snapshot) => {
+            const grid = document.getElementById('gallery-grid');
+            const emptyState = document.getElementById('empty-state');
+            grid.innerHTML = "";
+            
+            if (!snapshot.exists()) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            const data = snapshot.val();
+            // Tampilkan dari yang paling baru diunggah
+            Object.keys(data).reverse().forEach(key => {
+                const item = data[key];
+                const card = document.createElement('div');
+                card.className = "break-inside-avoid glass-card rounded-2xl overflow-hidden group cursor-pointer transition-all duration-300 hover:scale-[1.02] relative";
+                
+                let media = item.type === 'image' ? `<img src="${item.src}" class="w-full h-auto">` : `<video controls class="w-full h-auto"><source src="${item.src}" type="video/mp4"></video>`;
+
+                card.innerHTML = `
+                    <div class="relative">${media}
+                        <button onclick="deleteMemory('${key}')" class="absolute top-3 right-3 bg-black/60 text-slate-400 hover:text-rose-400 p-2 rounded-xl text-xs backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-all"><i class="fa-solid fa-trash-can"></i></button>
+                    </div>
+                    <div class="p-4">
+                        <p class="text-xs text-rose-400 font-semibold mb-1">${item.location}, ${item.date}</p>
+                        <h3 class="font-bold text-slate-200">${item.title}</h3>
+                        ${item.desc ? `<p class="text-xs text-slate-400 mt-1">${item.desc}</p>` : ''}
+                    </div>`;
+                grid.appendChild(card);
+            });
+        });
+    </script>
+</body>
+</html>
